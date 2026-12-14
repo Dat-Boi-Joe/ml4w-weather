@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# ml4w-weather-fetch — fetch the forecast and write it to the cache file the
+# statusbar widget reads. Needs: curl, jq.
+#
+#   config: ~/.config/ml4w-weather/config.json   (see config/config.json)
+#   cache:  ~/.cache/ml4w-weather/weather.json
+#
+# Location, first match wins:
+#   1. "latitude" + "longitude" in the config
+#   2. "city" in the config (looked up with Open-Meteo's geocoder)
+#   3. automatic, from your public IP address
+# Data comes from Open-Meteo (https://open-meteo.com), no API key needed.
+set -u
+
+CONFIG="${ML4W_WEATHER_CONFIG:-$HOME/.config/ml4w-weather/config.json}"
+CACHE_DIR="${ML4W_WEATHER_CACHE:-$HOME/.cache/ml4w-weather}"
+OUT="$CACHE_DIR/weather.json"
+mkdir -p "$CACHE_DIR"
+
+die() { echo "ml4w-weather-fetch: $*" >&2; exit 1; }
+command -v curl >/dev/null || die "curl is required"
+command -v jq   >/dev/null || die "jq is required"
+
+cfg() { # cfg <key> <default>
+    local v=""
+    [ -f "$CONFIG" ] && v=$(jq -r --arg k "$1" '.[$k] // empty' "$CONFIG" 2>/dev/null)
+    echo "${v:-$2}"
+}
+get() { curl -fsS --max-time 15 "$@"; }
+
+city=$(cfg city "")
+lat=$(cfg latitude "")
+lon=$(cfg longitude "")
+units=$(cfg units fahrenheit)
+case "${units,,}" in c|celsius|metric) units=celsius ;; *) units=fahrenheit ;; esac
+
+# ---- location -> name, lat, lon ------------------------------------------
+name=""
+if [ -n "$lat" ] && [ -n "$lon" ]; then
+    name="${city:-$lat, $lon}"
+elif [ -n "$city" ]; then
+    # "Philadelphia, Pennsylvania" -> search "Philadelphia", prefer the result
+    # whose region/country matches the part after the comma.
+    q="${city%%,*}"
+    qual=""; [[ "$city" == *,* ]] && qual="${city#*,}"
+    res=$(get -G "https://geocoding-api.open-meteo.com/v1/search" \
+            --data-urlencode "name=$q" -d count=10 -d language=en -d format=json) \
+        || die "city lookup failed"
+    loc=$(jq -c --arg qual "$qual" '
+        (.results // []) as $r
+        | ( ($qual | ascii_downcase | gsub("^\\s+|\\s+$"; "")) ) as $x
+        | ( if $x == "" then $r[0]
+            else ([$r[] | select(
+                    ((.admin1 // "") | ascii_downcase) == $x
+                 or ((.country_code // "") | ascii_downcase) == $x
+                 or ((.country // "") | ascii_downcase) == $x)][0] // $r[0])
+            end )
+        | select(. != null)
+        | {name: (.name + (if .admin1 then ", " + .admin1 else "" end)),
+           lat: .latitude, lon: .longitude}' <<<"$res")
+    [ -n "$loc" ] || die "city not found: $city"
+    name=$(jq -r .name <<<"$loc"); lat=$(jq -r .lat <<<"$loc"); lon=$(jq -r .lon <<<"$loc")
+else
+    # Automatic. Try two services; remember the last good answer.
+    loc=$(get "http://ip-api.com/json/?fields=status,city,regionName,lat,lon" 2>/dev/null \
+          | jq -c 'select(.status=="success")
+                   | {name: (.city + ", " + .regionName), lat: .lat, lon: .lon}' 2>/dev/null)
+    if [ -z "$loc" ]; then
+        loc=$(get "https://ipwho.is/" 2>/dev/null \
+              | jq -c 'select(.success==true)
+                       | {name: (.city + ", " + .region), lat: .latitude, lon: .longitude}' 2>/dev/null)
+    fi
+    if [ -n "$loc" ]; then
+        echo "$loc" > "$CACHE_DIR/location.json"
+    elif [ -f "$CACHE_DIR/location.json" ]; then
+        loc=$(cat "$CACHE_DIR/location.json")
+    else
+        die "could not work out your location; set \"city\" in $CONFIG"
+    fi
+    name=$(jq -r .name <<<"$loc"); lat=$(jq -r .lat <<<"$loc"); lon=$(jq -r .lon <<<"$loc")
+fi
+
+# ---- forecast ------------------------------------------------------------
+raw=$(get -G "https://api.open-meteo.com/v1/forecast" \
+        -d "latitude=$lat" -d "longitude=$lon" \
+        -d "current=temperature_2m,apparent_temperature,weather_code,is_day" \
+        -d "hourly=temperature_2m,weather_code" \
+        -d "daily=temperature_2m_max,temperature_2m_min,weather_code" \
+        -d "temperature_unit=$units" -d "timezone=auto" -d "forecast_days=7") \
+    || die "forecast request failed"
+
+# Times are local to the forecast location (timezone=auto), kept as strings so
+# the widget never has to convert time zones.
+tmp=$(mktemp "$CACHE_DIR/.weather.XXXXXX")
+if jq --arg name "$name" --arg units "$units" --argjson now "$(date +%s)" '{
+        updated:  $now,
+        location: $name,
+        units:    $units,
+        current: {
+            time:  .current.time,
+            temp:  .current.temperature_2m,
+            feels: .current.apparent_temperature,
+            code:  .current.weather_code,
+            isDay: (.current.is_day == 1)
+        },
+        hourly: [ range(0; .hourly.time | length) as $i
+                  | {time: .hourly.time[$i],
+                     temp: .hourly.temperature_2m[$i],
+                     code: .hourly.weather_code[$i]} ],
+        daily:  [ range(0; .daily.time | length) as $i
+                  | {date: .daily.time[$i],
+                     max:  .daily.temperature_2m_max[$i],
+                     min:  .daily.temperature_2m_min[$i],
+                     code: .daily.weather_code[$i]} ]
+    }' <<<"$raw" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+    mv "$tmp" "$OUT"
+else
+    rm -f "$tmp"
+    die "unexpected forecast response"
+fi
