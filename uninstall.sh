@@ -37,7 +37,7 @@ if [ -f "$SW" ]; then
 fi
 
 say "Deleting installed files"
-rm -f "$TARGET"/Weather{Data,Module,Panel}.qml "$HOME/.local/bin/ml4w-weather-fetch"
+rm -f "$TARGET"/Weather*.qml "$HOME/.local/bin/ml4w-weather-fetch"
 qs ipc call statusbar reload >/dev/null 2>&1 || true
 
 if [ "$PURGE" = 1 ]; then

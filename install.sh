@@ -72,8 +72,8 @@ else
 fi
 
 say "Copying QML into $TARGET"
-for f in WeatherData WeatherModule WeatherPanel; do
-    install -m 644 "$HERE/qml/$f.qml" "$TARGET/$f.qml"
+for f in "$HERE"/qml/Weather*.qml; do
+    install -m 644 "$f" "$TARGET/$(basename "$f")"
 done
 
 say "Patching StatusbarWindow.qml"

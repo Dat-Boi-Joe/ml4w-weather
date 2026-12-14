@@ -28,7 +28,7 @@ Item {
     // The card is inset inside the item so its shadow has room.
     readonly property int cardInset: 20
     implicitWidth: 420
-    implicitHeight: 500
+    implicitHeight: 540
     width: implicitWidth
     height: implicitHeight
     visible: showPanel
@@ -192,6 +192,12 @@ Item {
                         font.pixelSize: 14
                     }
                 }
+            }
+
+            // --- DETAILS: rain / wind / humidity / sun tiles ------------------
+            WeatherDetails {
+                Layout.fillWidth: true
+                weather: panel.w
             }
 
             // --- TODAY: hourly curve ------------------------------------------

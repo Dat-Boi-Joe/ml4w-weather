@@ -36,6 +36,10 @@ lon=$(cfg longitude "")
 units=$(cfg units fahrenheit)
 case "${units,,}" in c|celsius|metric) units=celsius ;; *) units=fahrenheit ;; esac
 
+# Wind and rain units follow the temperature unit: mph/inches or km/h/mm.
+if [ "$units" = celsius ]; then windunit=kmh; precipunit=mm; windlabel="km/h"; preciplabel="mm"
+else windunit=mph; precipunit=inch; windlabel="mph"; preciplabel="in"; fi
+
 # ---- location -> name, lat, lon ------------------------------------------
 name=""
 if [ -n "$lat" ] && [ -n "$lon" ]; then
@@ -85,35 +89,51 @@ fi
 # ---- forecast ------------------------------------------------------------
 raw=$(get -G "https://api.open-meteo.com/v1/forecast" \
         -d "latitude=$lat" -d "longitude=$lon" \
-        -d "current=temperature_2m,apparent_temperature,weather_code,is_day" \
-        -d "hourly=temperature_2m,weather_code" \
-        -d "daily=temperature_2m_max,temperature_2m_min,weather_code" \
-        -d "temperature_unit=$units" -d "timezone=auto" -d "forecast_days=7") \
+        -d "current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation" \
+        -d "hourly=temperature_2m,weather_code,precipitation_probability,precipitation,relative_humidity_2m,wind_speed_10m" \
+        -d "daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max,precipitation_sum,wind_speed_10m_max" \
+        -d "temperature_unit=$units" -d "wind_speed_unit=$windunit" -d "precipitation_unit=$precipunit" \
+        -d "timezone=auto" -d "forecast_days=7") \
     || die "forecast request failed"
 
 # Times are local to the forecast location (timezone=auto), kept as strings so
 # the widget never has to convert time zones.
 tmp=$(mktemp "$CACHE_DIR/.weather.XXXXXX")
-if jq --arg name "$name" --arg units "$units" --argjson now "$(date +%s)" '{
+if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg precipUnit "$preciplabel" --argjson now "$(date +%s)" '{
         updated:  $now,
         location: $name,
         units:    $units,
+        windUnit: $windUnit,
+        precipUnit: $precipUnit,
         current: {
             time:  .current.time,
             temp:  .current.temperature_2m,
             feels: .current.apparent_temperature,
             code:  .current.weather_code,
-            isDay: (.current.is_day == 1)
+            isDay: (.current.is_day == 1),
+            humidity: .current.relative_humidity_2m,
+            wind:     .current.wind_speed_10m,
+            windDir:  .current.wind_direction_10m,
+            precip:   .current.precipitation
         },
         hourly: [ range(0; .hourly.time | length) as $i
                   | {time: .hourly.time[$i],
                      temp: .hourly.temperature_2m[$i],
-                     code: .hourly.weather_code[$i]} ],
+                     code: .hourly.weather_code[$i],
+                     precipProb: .hourly.precipitation_probability[$i],
+                     precip:     .hourly.precipitation[$i],
+                     humidity:   .hourly.relative_humidity_2m[$i],
+                     wind:       .hourly.wind_speed_10m[$i]} ],
         daily:  [ range(0; .daily.time | length) as $i
                   | {date: .daily.time[$i],
                      max:  .daily.temperature_2m_max[$i],
                      min:  .daily.temperature_2m_min[$i],
-                     code: .daily.weather_code[$i]} ]
+                     code: .daily.weather_code[$i],
+                     sunrise: .daily.sunrise[$i],
+                     sunset:  .daily.sunset[$i],
+                     precipProbMax: .daily.precipitation_probability_max[$i],
+                     precipSum:     .daily.precipitation_sum[$i],
+                     windMax:       .daily.wind_speed_10m_max[$i]} ]
     }' <<<"$raw" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
     mv "$tmp" "$OUT"
 else
