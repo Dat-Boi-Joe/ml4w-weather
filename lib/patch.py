@@ -167,6 +167,13 @@ PATCHES = [
  "    }\n"
  "\n"
  "    // This dropdown lives in the statusbar layer surface itself so its rows\n"),
+# --- tell the module when the card is open, so its hover tooltip stays hidden
+("module-open",
+ "    // ==========================================\n    // CENTERED PILL\n",
+ "    // ml4w-weather: the module hides its hover tooltip while the card is open.\n"
+ "    Binding { target: root.weatherRef; property: \"panelOpen\"; value: root.weatherOpen }\n"
+ "\n"
+ "    // ==========================================\n    // CENTERED PILL\n"),
 ]
 # fmt: on
 
