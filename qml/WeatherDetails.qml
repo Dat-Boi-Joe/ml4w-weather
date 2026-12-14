@@ -117,5 +117,31 @@ GridLayout {
 
 
     // ---- TILE SLOT: moon ---------------------------------------------------
+    DetailTile {
+        id: moonTile
+        label: "MOON"
+        Layout.preferredWidth: 120
+        readonly property string day: strip.weather ? (strip.weather.todayDate || "") : ""
+        visible: day !== ""
+        // Phase for a "YYYY-MM-DD" date taken at 12:00 UTC: { name, illum (0..1) }.
+        function moonPhase(ymd) {
+            const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || "")
+            if (!m) return null
+            const SYN = 29.530588853
+            const ms = Date.UTC(+m[1], +m[2] - 1, +m[3], 12) - Date.UTC(2000, 0, 6, 18, 14)
+            const ph = (((ms / 86400000) % SYN) + SYN) % SYN / SYN
+            const names = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous",
+                           "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"]
+            const w = 1 / SYN  // one day, as a phase fraction
+            const idx = (ph < w || ph > 1 - w) ? 0
+                      : Math.abs(ph - 0.5) < w ? 4
+                      : Math.abs(ph - 0.25) < w ? 2
+                      : Math.abs(ph - 0.75) < w ? 6
+                      : ph < 0.25 ? 1 : ph < 0.5 ? 3 : ph < 0.75 ? 5 : 7
+            return { name: names[idx], illum: (1 - Math.cos(2 * Math.PI * ph)) / 2, phase: ph }
+        }
+        readonly property var mp: moonPhase(day)
+        value: mp ? mp.name + " " + Math.round(mp.illum * 100) + "%" : ""
+    }
 
 }
