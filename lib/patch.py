@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Joseph Waldron
+# Contains excerpts of ML4W's StatusbarWindow.qml (GPL-3.0) as patch anchors,
+# https://github.com/mylinuxforwork/dotfiles
 """Add (or remove) the weather hooks in ml4w's StatusbarWindow.qml.
 
     patch.py apply  FILE     insert the hooks

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Joseph Waldron
 # Install the weather widget into the ml4w Quickshell statusbar.
 #
 #   ./install.sh [--area center|left|right] [--replace MODULE] [--target DIR] [--no-bar]

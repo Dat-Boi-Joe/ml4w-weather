@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Joseph Waldron
+// Card styling and panel mechanics adapted from ML4W's CalendarPanel.qml (GPL-3.0),
+// https://github.com/mylinuxforwork/dotfiles
+
 import Quickshell
 import QtQuick
 import QtQuick.Layouts

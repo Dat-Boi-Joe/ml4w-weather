@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Joseph Waldron
+// Modelled on ML4W's ClockModule.qml (GPL-3.0),
+// https://github.com/mylinuxforwork/dotfiles
+
 import Quickshell
 import QtQuick
 import qs.CustomTheme

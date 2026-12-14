@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Joseph Waldron
 # Remove the weather widget from the ml4w Quickshell statusbar.
 #
 #   ./uninstall.sh [--purge] [--target DIR]

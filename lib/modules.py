@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Joseph Waldron
 """Add/remove "weather" in the statusbar's module list (in the user's config).
 
     modules.py add    CONFIG QML AREA STATE [REPLACE]
