@@ -12,6 +12,8 @@
 #   ML4W_WEATHER_CONFIG=FILE read this config file instead of ~/.config/ml4w-weather/config.json
 #   ML4W_RENDER_DAY=N        show day N (0 = today) in the hourly chart
 #   ML4W_RENDER_SCALE=2      render at 2x for sharper images
+#   ML4W_RENDER_MODULE_X/Y=N place the bar module at this scene position (default 20, H-40)
+#   ML4W_RENDER_TIP=1        force the hover tooltip open
 #   ML4W_RENDER_PANEL=1      save just the card (transparent background) instead of the scene
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -38,7 +40,8 @@ ShellRoot {
             color: "#222"
             WeatherPanel { id: pnl; weather: wd; isOpen: true; openY: 0; showPanel: true; y: 0; x: 10
                 Component.onCompleted: dayIndex = ${ML4W_RENDER_DAY:-0} }
-            WeatherModule { weather: wd; x: 20; y: $H - 40 }
+            WeatherModule { weather: wd; x: ${ML4W_RENDER_MODULE_X:-20}; y: ${ML4W_RENDER_MODULE_Y:-$((H - 40))}
+                Component.onCompleted: if ("${ML4W_RENDER_TIP:-}" !== "") tipArmed = true }
         }
         Timer { interval: 1500; running: true; onTriggered: $GRAB.grabToImage(function(r) { r.saveToFile("$OUT"); Qt.quit() }) }
     }
