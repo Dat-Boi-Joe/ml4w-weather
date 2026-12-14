@@ -133,7 +133,7 @@ QtObject {
     function setConfig(key: string, value: var): void {
         setConfigProc.command = ["bash", "-c",
             'f="$1"; mkdir -p "${f%/*}"; [ -s "$f" ] || echo "{}" > "$f";'
-            + ' jq --arg k "$2" --argjson v "$3" ".[\$k]=\$v" "$f" > "$f.tmp" && mv "$f.tmp" "$f"',
+            + ' jq --arg k "$2" --argjson v "$3" ".[\\$k]=\\$v" "$f" > "$f.tmp" && mv "$f.tmp" "$f"',
             "_", data.configPath, key, JSON.stringify(value)]
         setConfigProc.running = true
     }
