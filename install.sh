@@ -89,6 +89,11 @@ fi
 say "Fetching the forecast"
 "$BIN_DIR/ml4w-weather-fetch" || echo "   (first fetch failed; the bar will retry — check your network, or set \"city\")"
 qs ipc call statusbar reload >/dev/null 2>&1 || true
+# Quickshell hot-reloads while the files above are still being written and can
+# keep a half-copied version; touching them once everything is in place makes
+# it reload again from the finished files.
+sleep 1
+touch "$TARGET"/Weather*.qml "$SW"
 
 cat <<MSG
 
