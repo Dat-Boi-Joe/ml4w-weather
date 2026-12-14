@@ -99,7 +99,8 @@ QtObject {
     }
 
     property FileView cacheFile: FileView {
-        path: data.home + "/.cache/ml4w-weather/weather.json"
+        // ML4W_WEATHER_CACHE (a folder) lets dev/render.sh render demo data.
+        path: (Quickshell.env("ML4W_WEATHER_CACHE") || data.home + "/.cache/ml4w-weather") + "/weather.json"
         printErrors: false
         watchChanges: true
         onFileChanged: reload()

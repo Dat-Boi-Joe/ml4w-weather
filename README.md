@@ -9,6 +9,17 @@ A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quic
   - an hourly temperature curve for today; hover for any hour, and use the arrows to see the other days of the week
   - a 7-day forecast with icons, high/low bars and chance of rain
 
+## Screenshots
+
+![The weather widget in the ML4W statusbar](screenshots/bar.png)
+
+<p>
+  <img src="screenshots/card.png" alt="Forecast card showing today" width="380">
+  <img src="screenshots/card-day.png" alt="Forecast card with Wednesday selected" width="380">
+</p>
+
+Click a day in the weekly list to see its hourly temperatures. Colors follow your ML4W theme.
+
 ## Dependencies
 
 - [ML4W](https://github.com/mylinuxforwork/dotfiles) with the Quickshell statusbar
