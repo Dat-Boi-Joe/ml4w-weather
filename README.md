@@ -2,12 +2,14 @@
 
 A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quickshell statusbar.
 
-- **In the bar:** a condition icon and the current temperature (`45°F`).
+- **In the bar:** a condition icon and the current temperature (`45°F`). Hover it for a quick summary.
 - **Click it** for a card with:
   - current temperature, conditions and "feels like", plus today's high and low
-  - chance of rain (and amount), wind speed and direction, humidity, sunrise and sunset
-  - an hourly temperature curve for today; hover for any hour, and use the arrows to see the other days of the week
+  - chance of rain, wind speed and direction, humidity, UV index, air quality, sunrise and sunset, and the moon phase
+  - an hourly curve for any day of the week: switch it between temperature, chance of rain and wind, and click a day in the list to jump to it
   - a 7-day forecast with icons, high/low bars and chance of rain
+  - a refresh button and "updated 4m ago" (turns red when the data is stale or offline)
+  - saved cities you can switch between, and `°F | °C` and `12h | 24h` switches
 
 ## Screenshots
 
@@ -59,8 +61,12 @@ The defaults work out of the box: your location is detected automatically and te
 | `latitude`, `longitude` | Optional exact coordinates; these win over `city`. |
 | `units` | `"fahrenheit"` or `"celsius"`. |
 | `refreshMinutes` | How often to re-fetch (minimum 5). |
+| `cities` | Optional list of saved cities to switch between from the card, e.g. `["Portland, Maine", "London, GB", "Tokyo"]`. |
+| `timeFormat` | `"12"`, `"24"` or `"auto"` (default: 12-hour for fahrenheit, 24-hour for celsius). |
 
 Saving the file re-fetches straight away.
+
+**Switching on the card:** the `°F | °C` and `12h | 24h` switches in the bottom-right corner write `units` and `timeFormat` to this file for you. If you set `cities`, the location name in the card header gets a small arrow: click it to pick one of your cities (or "Current location (auto)"). Your choice is written to `city`.
 
 ## Extras
 
@@ -78,16 +84,6 @@ For example, in Hyprland: `bind = SUPER, W, exec, qs ipc call weather toggle`
 If the bar shows `--°`, run `ml4w-weather-fetch` in a terminal to see what went wrong.
 
 After an ML4W update, run `./install.sh` again if the widget disappears.
-
-## Upcoming features
-
-- Switch the hourly chart between temperature, chance of rain and wind
-- Stale/offline indicator ("updated 2h ago") and a refresh button on the card
-- UV index and air quality
-- Moon phase
-- Saved cities you can switch between
-- Separate 12/24-hour setting, and switching units from the card
-- Hover tooltip on the bar showing the location and conditions
 
 ## License
 
