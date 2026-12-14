@@ -79,6 +79,17 @@ If the bar shows `--°`, run `ml4w-weather-fetch` in a terminal to see what went
 
 After an ML4W update, run `./install.sh` again if the widget disappears.
 
+## Upcoming features
+
+- Switch the hourly chart between temperature, chance of rain and wind
+- Stale/offline indicator ("updated 2h ago") and a refresh button on the card
+- Automatically re-apply the widget after an ML4W update
+- UV index and air quality
+- Moon phase
+- Saved cities you can switch between
+- Separate 12/24-hour setting, and switching units from the card
+- Hover tooltip on the bar showing the location and conditions
+
 ## License
 
 Licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)).
