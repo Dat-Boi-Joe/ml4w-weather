@@ -16,13 +16,17 @@ RowLayout {
     // `weather.forecast`; see bin/ml4w-weather-fetch for the schema.
     property var weather: null
 
-    // Hidden until at least one tile is showing.
-    visible: tileCount > 0
-    readonly property int tileCount: {
+    // Collapsed until at least one tile is showing. (Not `visible: false`:
+    // that would make every child report invisible and deadlock the count.)
+    Layout.maximumHeight: tileCount > 0 ? Number.POSITIVE_INFINITY : 0
+    // Updated by each tile when its visibility changes (a binding over
+    // `children` would never re-evaluate).
+    property int tileCount: 0
+    function recount() {
         let n = 0
         for (let i = 0; i < children.length; i++)
             if (children[i].visible && children[i].isTile === true) n++
-        return n
+        tileCount = n
     }
 
     spacing: 8
@@ -32,6 +36,8 @@ RowLayout {
         property string label: ""
         property string value: ""
         readonly property bool isTile: true
+        onVisibleChanged: strip.recount()
+        Component.onCompleted: strip.recount()
         Layout.fillWidth: true
         spacing: 1
         Text {
@@ -59,5 +65,23 @@ RowLayout {
 
 
     // ---- TILE SLOT: sun ----------------------------------------------------
+    DetailTile {
+        id: sunTile
+        label: "SUN"
+        Layout.preferredWidth: 120
+        readonly property var d0: strip.weather && strip.weather.forecast
+            && strip.weather.forecast.daily ? strip.weather.forecast.daily[0] : null
+        function fmt(s) {
+            const m = /T(\d{1,2}):(\d{2})/.exec(s || "")
+            if (!m) return ""
+            const h = parseInt(m[1])
+            if (strip.weather.forecast.units !== "fahrenheit") return m[1].padStart(2, "0") + ":" + m[2]
+            return (h % 12 === 0 ? 12 : h % 12) + ":" + m[2] + (h < 12 ? "a" : "p")
+        }
+        readonly property string rise: d0 ? fmt(d0.sunrise) : ""
+        readonly property string set: d0 ? fmt(d0.sunset) : ""
+        visible: rise !== "" && set !== ""
+        value: rise + " \u00b7 " + set
+    }
 
 }
