@@ -18,7 +18,9 @@ A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quic
   <img src="screenshots/card-day.png" alt="Forecast card with Wednesday selected" width="380">
 </p>
 
-Click a day in the weekly list to see its hourly temperatures. Colors follow your ML4W theme.
+Click a day in the weekly list to see its hourly temperatures.
+
+The widget uses your ML4W theme, so its colors change along with your wallpaper theme.
 
 ## Dependencies
 
