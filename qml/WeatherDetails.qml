@@ -16,8 +16,9 @@ RowLayout {
     // `weather.forecast`; see bin/ml4w-weather-fetch for the schema.
     property var weather: null
 
-    // Hidden until at least one tile is showing.
-    visible: tileCount > 0
+    // Collapses until at least one tile is showing. (Not `visible:` - a hidden
+    // strip makes every child report visible=false, so it could never reopen.)
+    Layout.preferredHeight: tileCount > 0 ? implicitHeight : 0
     readonly property int tileCount: {
         let n = 0
         for (let i = 0; i < children.length; i++)
@@ -50,7 +51,17 @@ RowLayout {
     }
 
     // ---- TILE SLOT: rain ---------------------------------------------------
-
+    DetailTile {
+        readonly property var today: weather && weather.forecast
+                                     && weather.forecast.daily ? weather.forecast.daily[0] : null
+        readonly property bool hasData: today !== null && today !== undefined
+                                        && today.precipProbMax !== undefined && today.precipProbMax !== null
+        visible: hasData
+        label: "RAIN"
+        value: !hasData ? "" : today.precipProbMax + "%"
+               + (today.precipSum > 0 ? " · " + (Math.round(today.precipSum * 100) / 100)
+                                          + " " + weather.forecast.precipUnit : "")
+    }
 
     // ---- TILE SLOT: wind ---------------------------------------------------
 

@@ -392,6 +392,16 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                     }
+                    // Chance of rain (blank under 10% so rows stay aligned)
+                    Text {
+                        Layout.preferredWidth: 30
+                        horizontalAlignment: Text.AlignRight
+                        text: modelData.precipProbMax >= 10 ? modelData.precipProbMax + "%" : ""
+                        color: Theme.on_surface_variant
+                        opacity: 0.7
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                    }
                 }
             }
 
