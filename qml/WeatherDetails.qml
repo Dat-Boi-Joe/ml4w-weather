@@ -53,7 +53,17 @@ RowLayout {
     }
 
     // ---- TILE SLOT: rain ---------------------------------------------------
-
+    DetailTile {
+        readonly property var today: weather && weather.forecast
+                                     && weather.forecast.daily ? weather.forecast.daily[0] : null
+        readonly property bool hasData: today !== null && today !== undefined
+                                        && today.precipProbMax !== undefined && today.precipProbMax !== null
+        visible: hasData
+        label: "RAIN"
+        value: !hasData ? "" : today.precipProbMax + "%"
+               + (today.precipSum > 0 ? " · " + (Math.round(today.precipSum * 100) / 100)
+                                          + " " + weather.forecast.precipUnit : "")
+    }
 
     // ---- TILE SLOT: wind ---------------------------------------------------
     DetailTile {
