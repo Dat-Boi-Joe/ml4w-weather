@@ -19,6 +19,14 @@ QtObject {
     // --- parsed forecast (empty until the first fetch lands) ---------------
     property var forecast: null
     readonly property bool hasData: forecast !== null
+    // Data older than max(60 min, 3 x refresh interval), or the last fetch failed.
+    property real nowSec: Date.now() / 1000
+    readonly property bool stale: hasData && (error !== ""
+        || nowSec - forecast.updated > Math.max(60, 3 * refreshMinutes) * 60)
+    property Timer staleClock: Timer {
+        interval: 30000; running: true; repeat: true
+        onTriggered: data.nowSec = Date.now() / 1000
+    }
     readonly property string units: forecast ? forecast.units : "fahrenheit"
     readonly property string unitLetter: units === "celsius" ? "C" : "F"
     readonly property string location: forecast ? forecast.location : ""

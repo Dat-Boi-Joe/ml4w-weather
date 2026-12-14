@@ -53,7 +53,7 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: 16
         font.bold: true
-        opacity: (root.weather && root.weather.hasData) ? 1 : 0.5
+        opacity: (root.weather && root.weather.hasData && !root.weather.stale) ? 1 : 0.5
     }
 
     MouseArea {

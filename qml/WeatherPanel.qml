@@ -491,6 +491,85 @@ Item {
                 spacing: 8
 
                 // ---- FOOTER SLOT (left): updated-time / refresh ------------
+                Item {
+                    id: refreshBtn
+                    Layout.preferredWidth: 14
+                    Layout.preferredHeight: 14
+                    opacity: panel.weather && panel.weather.fetching ? 0.6 : 1
+
+                    Canvas {
+                        id: refreshIcon
+                        anchors.fill: parent
+                        antialiasing: true
+                        property color ink: Theme.on_surface_variant
+                        onInkChanged: requestPaint()
+                        onPaint: {
+                            var c = getContext("2d")
+                            c.reset()
+                            c.strokeStyle = ink
+                            c.fillStyle = ink
+                            c.lineWidth = 1.5
+                            c.lineCap = "round"
+                            var cx = width / 2, cy = height / 2, r = 5
+                            c.beginPath()
+                            c.arc(cx, cy, r, -0.3 * Math.PI, 1.55 * Math.PI, false)
+                            c.stroke()
+                            // arrowhead at the arc's start (upper right)
+                            var ax = cx + r * Math.cos(-0.3 * Math.PI)
+                            var ay = cy + r * Math.sin(-0.3 * Math.PI)
+                            c.beginPath()
+                            c.moveTo(ax + 3, ay - 0.5)
+                            c.lineTo(ax - 1, ay - 2.5)
+                            c.lineTo(ax - 0.5, ay + 3)
+                            c.closePath()
+                            c.fill()
+                        }
+                        RotationAnimation on rotation {
+                            from: 0; to: 360; duration: 900
+                            loops: Animation.Infinite
+                            running: !!(panel.weather && panel.weather.fetching)
+                            onRunningChanged: if (!running) refreshIcon.rotation = 0
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: if (panel.weather && !panel.weather.fetching) panel.weather.refresh()
+                    }
+                }
+
+                Text {
+                    id: updatedText
+                    property real now: Date.now() / 1000
+                    readonly property var fc: panel.weather ? panel.weather.forecast : null
+                    readonly property bool failed: !!panel.weather && panel.weather.error !== ""
+                    readonly property bool bad: failed || (!!panel.weather && panel.weather.stale)
+                    function ago() {
+                        if (!fc) return ""
+                        var m = Math.max(0, Math.floor((now - fc.updated) / 60))
+                        if (m < 1) return "just now"
+                        if (m < 60) return m + "m ago"
+                        if (m < 1440) return Math.floor(m / 60) + "h ago"
+                        return Math.floor(m / 1440) + "d ago"
+                    }
+                    text: !fc ? (failed ? "Couldn't update" : "")
+                        : failed ? "Couldn't update - showing data from " + ago()
+                        : bad ? "Updated " + ago() + " - offline?"
+                        : "Updated " + ago()
+                    Layout.maximumWidth: 230
+                    elide: Text.ElideRight
+                    color: bad ? Theme.error : Theme.on_surface_variant
+                    opacity: bad ? 1 : 0.7
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 11
+                    Timer {
+                        interval: 30000; repeat: true
+                        running: panel.isOpen || panel.showPanel
+                        onTriggered: updatedText.now = Date.now() / 1000
+                        onRunningChanged: if (running) updatedText.now = Date.now() / 1000
+                    }
+                }
 
 
                 Item { Layout.fillWidth: true }
