@@ -9,6 +9,7 @@
 #
 # Optional environment:
 #   ML4W_WEATHER_CACHE=DIR   read DIR/weather.json instead of the real cache
+#   ML4W_WEATHER_CONFIG=FILE read this config file instead of ~/.config/ml4w-weather/config.json
 #   ML4W_RENDER_DAY=N        show day N (0 = today) in the hourly chart
 #   ML4W_RENDER_SCALE=2      render at 2x for sharper images
 #   ML4W_RENDER_PANEL=1      save just the card (transparent background) instead of the scene

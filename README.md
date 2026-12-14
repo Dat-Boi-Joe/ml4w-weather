@@ -83,7 +83,6 @@ After an ML4W update, run `./install.sh` again if the widget disappears.
 
 - Switch the hourly chart between temperature, chance of rain and wind
 - Stale/offline indicator ("updated 2h ago") and a refresh button on the card
-- Automatically re-apply the widget after an ML4W update
 - UV index and air quality
 - Moon phase
 - Saved cities you can switch between

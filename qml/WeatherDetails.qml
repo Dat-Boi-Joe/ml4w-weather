@@ -5,12 +5,13 @@ import QtQuick
 import QtQuick.Layouts
 import qs.CustomTheme
 
-// A strip of small "label / value" tiles under the current temperature on the
+// A grid (4 per row, wrapping) of small "label / value" tiles under the current temperature on the
 // forecast card. Each feature adds ONE tile below, in its own marked slot, so
 // features can be built independently. Tiles with no data should set
 // `visible: false` so the row closes up around them.
-RowLayout {
+GridLayout {
     id: strip
+    columns: 4
 
     // The WeatherData instance (set by WeatherPanel). Raw forecast is
     // `weather.forecast`; see bin/ml4w-weather-fetch for the schema.
@@ -28,7 +29,8 @@ RowLayout {
         return n
     }
 
-    spacing: 8
+    columnSpacing: 8
+    rowSpacing: 8
 
     // One tile. Usage:  DetailTile { label: "WIND"; value: "5 mph SW" }
     component DetailTile: ColumnLayout {
@@ -107,5 +109,13 @@ RowLayout {
         visible: rise !== "" && set !== ""
         value: rise + " \u00b7 " + set
     }
+
+    // ---- TILE SLOT: uv -----------------------------------------------------
+
+
+    // ---- TILE SLOT: air quality --------------------------------------------
+
+
+    // ---- TILE SLOT: moon ---------------------------------------------------
 
 }

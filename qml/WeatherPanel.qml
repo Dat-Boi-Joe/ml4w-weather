@@ -28,7 +28,7 @@ Item {
     // The card is inset inside the item so its shadow has room.
     readonly property int cardInset: 20
     implicitWidth: 420
-    implicitHeight: 540
+    implicitHeight: 610
     width: implicitWidth
     height: implicitHeight
     visible: showPanel
@@ -480,6 +480,24 @@ Item {
                 }
 
             Item { Layout.fillHeight: true }
+
+            // --- FOOTER: status (left) and controls (right) ------------------
+            // Each feature adds one item in its own slot. Keep items small:
+            // the row is 18px high.
+            RowLayout {
+                id: footer
+                Layout.fillWidth: true
+                Layout.preferredHeight: 18
+                spacing: 8
+
+                // ---- FOOTER SLOT (left): updated-time / refresh ------------
+
+
+                Item { Layout.fillWidth: true }
+
+                // ---- FOOTER SLOT (right): unit switch ----------------------
+
+            }
         }
     }
 }

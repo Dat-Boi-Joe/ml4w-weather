@@ -110,15 +110,34 @@ QtObject {
         }
     }
 
+    // The user's config (~/.config/ml4w-weather/config.json) as an object; {} if
+    // missing. Read it for settings, e.g. `weather.config.cities`.
+    // ML4W_WEATHER_CONFIG (a file path) overrides the location for dev/render.sh.
+    property var config: ({})
+    readonly property string configPath:
+        Quickshell.env("ML4W_WEATHER_CONFIG") || (home + "/.config/ml4w-weather/config.json")
+
+    // Set one key in the config file (value is any JSON value), e.g.
+    // setConfig("units", "celsius"). The file watcher below then re-fetches.
+    function setConfig(key: string, value: var): void {
+        setConfigProc.command = ["bash", "-c",
+            'f="$1"; mkdir -p "${f%/*}"; [ -s "$f" ] || echo "{}" > "$f";'
+            + ' jq --arg k "$2" --argjson v "$3" ".[\$k]=\$v" "$f" > "$f.tmp" && mv "$f.tmp" "$f"',
+            "_", data.configPath, key, JSON.stringify(value)]
+        setConfigProc.running = true
+    }
+    property Process setConfigProc: Process {}
+
     // Editing the config (e.g. changing the city) re-fetches straight away.
     property FileView configFile: FileView {
-        path: data.home + "/.config/ml4w-weather/config.json"
+        path: data.configPath
         printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
             try {
                 let c = JSON.parse(text())
+                data.config = c
                 if (c.refreshMinutes) data.refreshMinutes = c.refreshMinutes
             } catch (e) {}
             data.refresh()
