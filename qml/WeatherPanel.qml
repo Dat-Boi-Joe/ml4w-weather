@@ -388,11 +388,36 @@ Item {
 
             Repeater {
                 model: panel.days
-                delegate: RowLayout {
+                // Click a day to show its hourly curve in the chart above.
+                delegate: Item {
+                    id: dayRow
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 22
+                    Layout.preferredHeight: 18
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.leftMargin: -6
+                        anchors.rightMargin: -6
+                        radius: 6
+                        color: Theme.primary
+                        opacity: panel.dayIndex === dayRow.index ? 0.16
+                                 : (dayMouse.containsMouse ? 0.08 : 0)
+                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                    }
+                    MouseArea {
+                        id: dayMouse
+                        anchors.fill: parent
+                        anchors.leftMargin: -6
+                        anchors.rightMargin: -6
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: panel.dayIndex = dayRow.index
+                    }
+
+                    RowLayout {
+                    anchors.fill: parent
                     spacing: 10
 
                     Text {
@@ -451,7 +476,8 @@ Item {
                         font.pixelSize: 11
                     }
                 }
-            }
+                }
+                }
 
             Item { Layout.fillHeight: true }
         }
