@@ -36,6 +36,9 @@ RowLayout {
         property string value: ""
         readonly property bool isTile: true
         Layout.fillWidth: true
+        // Without this the tile's max width is its text's width, which also
+        // caps the whole strip.
+        Layout.maximumWidth: Number.POSITIVE_INFINITY
         spacing: 1
         Text {
             text: parent.label
