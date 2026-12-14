@@ -2,6 +2,13 @@
 
 A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quickshell statusbar.
 
+- **In the bar:** a condition icon and the current temperature (`45°F`).
+- **Click it** for a card with:
+  - current temperature, conditions and "feels like", plus today's high and low
+  - chance of rain (and amount), wind speed and direction, humidity, sunrise and sunset
+  - an hourly temperature curve for today; hover for any hour, and use the arrows to see the other days of the week
+  - a 7-day forecast with icons, high/low bars and chance of rain
+
 ## Dependencies
 
 - [ML4W](https://github.com/mylinuxforwork/dotfiles) with the Quickshell statusbar
@@ -58,16 +65,6 @@ For example, in Hyprland: `bind = SUPER, W, exec, qs ipc call weather toggle`
 If the bar shows `--°`, run `ml4w-weather-fetch` in a terminal to see what went wrong.
 
 After an ML4W update, run `./install.sh` again if the widget disappears.
-
-## Roadmap
-
-Coming soon:
-
-- Weather condition icons (sunny, cloudy, rain, snow…) in the bar and on the card
-- Chance of rain and precipitation amounts
-- Wind speed and humidity
-- Sunrise and sunset times
-- Hourly forecast beyond today
 
 ## License
 
