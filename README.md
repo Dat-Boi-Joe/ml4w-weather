@@ -56,14 +56,14 @@ Coming soon:
 
 ## License
 
-Licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)), the same license as ML4W. This project is a derivative of ML4W code (see below), so it has to be.
+Licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)).
 
 Copyright (C) 2026 Joseph Waldron
 
 ## Credits
 
-- **[ML4W](https://github.com/mylinuxforwork/dotfiles)** (by the [mylinuxforwork](https://github.com/mylinuxforwork) project), GPL-3.0: the statusbar this plugs into. The card styling and parts of the code are adapted from ML4W's own files.
-- **[Open-Meteo](https://open-meteo.com)**: weather and geocoding data, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather data by [Open-Meteo.com](https://open-meteo.com/). Their free API is for **non-commercial use only**.
-- **[ip-api.com](https://ip-api.com)** (with [ipwho.is](https://ipwho.is) as a fallback): approximate location from your IP address when no `city` is set. ip-api's free tier is also **non-commercial use only**. Set `city` or `latitude`/`longitude` in the config to skip these lookups entirely.
+- **[ML4W](https://github.com/mylinuxforwork/dotfiles)**: the statusbar this widget plugs into, and the source of its styling and parts of its code.
+- **[Open-Meteo](https://open-meteo.com)**: weather data and city lookup. Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **[ip-api.com](https://ip-api.com)** and **[ipwho.is](https://ipwho.is)**: finding your approximate location when no city is set.
 
-This is an unofficial add-on and is not affiliated with or endorsed by the ML4W project.
+This is an unofficial add-on and is not affiliated with the ML4W project.
