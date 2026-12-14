@@ -51,6 +51,7 @@ Item {
         if (!isOpen) return
         showPanel = true
         dayIndex = 0
+        metric = "temp"
         // Opening the panel is a good moment to be fresh, if the data is old.
         if (weather && weather.forecast
                 && (Date.now() / 1000 - weather.forecast.updated) > 5 * 60)
@@ -89,6 +90,8 @@ Item {
 
     // Which day the hourly chart shows: 0 = today.
     property int dayIndex: 0
+    // What the hourly chart plots: "temp", "rain" or "wind".
+    property string metric: "temp"
 
     function dayTitle(index: int): string {
         if (index === 0) return "TODAY"
@@ -232,6 +235,24 @@ Item {
                 }
                 Item { Layout.fillWidth: true }
                 Repeater {
+                    model: [["temp", "Temp"], ["rain", "Rain"], ["wind", "Wind"]]
+                    delegate: Text {
+                        required property var modelData
+                        text: modelData[1]
+                        color: panel.metric === modelData[0] ? Theme.primary : Theme.on_surface_variant
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        font.bold: panel.metric === modelData[0]
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: panel.metric = parent.modelData[0]
+                        }
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                Repeater {
                     model: [-1, 1]
                     delegate: Text {
                         required property int modelData
@@ -266,15 +287,27 @@ Item {
                 readonly property real padBottom: 30
                 property int hovered: -1
 
+                // The plotted value of an hour for the selected metric.
+                function val(p: var): real {
+                    return panel.metric === "rain" ? (p.precipProb ?? 0)
+                         : panel.metric === "wind" ? (p.wind ?? 0) : p.temp
+                }
+                function fmtVal(p: var): string {
+                    return panel.metric === "rain" ? Math.round(val(p)) + "%"
+                         : panel.metric === "wind" ? Math.round(val(p)) + " " + (panel.w.forecast.windUnit ?? "")
+                         : panel.w.fmt(p.temp)
+                }
                 function lo(): real {
+                    if (panel.metric === "rain" || panel.metric === "wind") return 0
                     let m = 1e9
-                    for (let p of pts) m = Math.min(m, p.temp)
+                    for (let p of pts) m = Math.min(m, val(p))
                     return m
                 }
                 function hi(): real {
+                    if (panel.metric === "rain") return 100
                     let m = -1e9
-                    for (let p of pts) m = Math.max(m, p.temp)
-                    return m
+                    for (let p of pts) m = Math.max(m, val(p))
+                    return panel.metric === "wind" ? Math.max(m, 1) : m
                 }
                 function xOf(hour: int): real { return hour / 23 * width }
                 function yOf(temp: real): real {
@@ -284,6 +317,10 @@ Item {
                 }
 
                 onPtsChanged: canvas.requestPaint()
+                Connections {
+                    target: panel
+                    function onMetricChanged() { canvas.requestPaint() }
+                }
                 onWidthChanged: canvas.requestPaint()
                 onHoveredChanged: canvas.requestPaint()
                 Connections {
@@ -307,7 +344,7 @@ Item {
                         g.addColorStop(1, Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0))
                         ctx.beginPath()
                         ctx.moveTo(chart.xOf(pts[0].hour), base)
-                        for (let p of pts) ctx.lineTo(chart.xOf(p.hour), chart.yOf(p.temp))
+                        for (let p of pts) ctx.lineTo(chart.xOf(p.hour), chart.yOf(chart.val(p)))
                         ctx.lineTo(chart.xOf(pts[pts.length - 1].hour), base)
                         ctx.closePath()
                         ctx.fillStyle = g
@@ -316,7 +353,7 @@ Item {
                         // The line.
                         ctx.beginPath()
                         for (let i = 0; i < pts.length; i++) {
-                            let x = chart.xOf(pts[i].hour), y = chart.yOf(pts[i].temp)
+                            let x = chart.xOf(pts[i].hour), y = chart.yOf(chart.val(pts[i]))
                             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
                         }
                         ctx.strokeStyle = Theme.primary
@@ -328,7 +365,7 @@ Item {
                         let hr = chart.hovered >= 0 ? chart.hovered : (panel.dayIndex === 0 ? panel.w.nowHour : -1)
                         if (hr < 0) return
                         let pt = pts[Math.min(hr, pts.length - 1)]
-                        let px = chart.xOf(pt.hour), py = chart.yOf(pt.temp)
+                        let px = chart.xOf(pt.hour), py = chart.yOf(chart.val(pt))
                         ctx.strokeStyle = Qt.rgba(Theme.on_surface_variant.r, Theme.on_surface_variant.g, Theme.on_surface_variant.b, 0.5)
                         ctx.lineWidth = 1
                         ctx.setLineDash([3, 3])
@@ -346,13 +383,13 @@ Item {
                                               : (panel.w && panel.dayIndex === 0 ? panel.w.nowHour : -1)
                     readonly property var pt: hr >= 0 && chart.pts.length > hr ? chart.pts[hr] : null
                     visible: pt !== null
-                    text: pt ? (chart.hovered >= 0 ? panel.hourLabel(hr) + "  " : "") + panel.w.fmt(pt.temp) : ""
+                    text: pt ? (chart.hovered >= 0 ? panel.hourLabel(hr) + "  " : "") + chart.fmtVal(pt) : ""
                     color: Theme.on_surface
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                     font.bold: true
                     x: pt ? Math.max(0, Math.min(chart.width - width, chart.xOf(hr) - width / 2)) : 0
-                    y: pt ? Math.max(0, chart.yOf(pt.temp) - 22) : 0
+                    y: pt ? Math.max(0, chart.yOf(chart.val(pt)) - 22) : 0
                 }
 
                 // Hour axis.

@@ -45,7 +45,7 @@ QtObject {
         if (!forecast) return out
         for (let h of forecast.hourly)
             if (h.time.substring(0, 10) === dateStr)
-                out.push({ hour: parseInt(h.time.substring(11, 13)), temp: h.temp })
+                out.push({ hour: parseInt(h.time.substring(11, 13)), temp: h.temp, precipProb: h.precipProb, wind: h.wind })
         return out
     }
 
