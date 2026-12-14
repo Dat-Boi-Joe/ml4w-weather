@@ -16,8 +16,11 @@ RowLayout {
     // `weather.forecast`; see bin/ml4w-weather-fetch for the schema.
     property var weather: null
 
-    // Hidden until at least one tile is showing.
-    visible: tileCount > 0
+    // Collapses to nothing until at least one tile is showing. (Not `visible`:
+    // a tile is never visible while its parent is hidden, so the count could
+    // never rise.) The negative margin cancels the column's spacing.
+    Layout.preferredHeight: tileCount > 0 ? implicitHeight : 0
+    Layout.bottomMargin: tileCount > 0 ? 0 : -10
     readonly property int tileCount: {
         let n = 0
         for (let i = 0; i < children.length; i++)
