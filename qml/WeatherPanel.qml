@@ -132,6 +132,9 @@ Item {
             }
         }
 
+        // Holds the city dropdown above the card content (see WeatherCityMenu).
+        Item { id: cityOverlay; anchors.fill: parent; z: 10 }
+
         // Shown until the first forecast arrives (or if it never does).
         Text {
             anchors.centerIn: parent
@@ -174,13 +177,11 @@ Item {
                 ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text {
+                    WeatherCityMenu {
                         Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        text: panel.w ? panel.w.location : ""
-                        color: Theme.on_surface
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 15
+                        weather: panel.w
+                        overlay: cityOverlay
+                        panelOpen: panel.isOpen
                     }
                     Text {
                         text: panel.w && panel.w.hasData
