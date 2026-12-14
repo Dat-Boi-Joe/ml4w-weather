@@ -71,7 +71,7 @@ Saving the file re-fetches straight away.
 - **Add a city:** choose "Add city…", type a name such as `Portland, Maine` and press Enter. The name is checked against Open-Meteo's city search; if it is found, it is saved to `cities` under its full name and the card switches to it. Otherwise you see "City not found". Add a region or country after a comma to pick the right one.
 - **Remove a city:** click the `×` at the right of its row. Removing the city you are viewing switches back to "Current location (auto)".
 
-Typing needs keyboard focus on the bar. The installer's patch uses the same focus grab as the calendar, so the field works once the card is open; press Escape to cancel adding.
+Typing relies on the bar's keyboard focus grab (the same one the calendar uses). Press Escape to cancel adding. If typing does not register on your setup, add the city to `cities` in the config file instead.
 
 ## Extras
 
