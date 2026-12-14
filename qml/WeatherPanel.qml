@@ -458,22 +458,22 @@ Item {
                             color: Theme.primary
                         }
                     }
-                    // Chance of rain (blank under 10% so rows stay aligned)
-                    Text {
-                        Layout.preferredWidth: 30
-                        horizontalAlignment: Text.AlignHCenter
-                        text: modelData.precipProbMax >= 10 ? modelData.precipProbMax + "%" : ""
-                        color: Theme.on_surface_variant
-                        opacity: 0.7
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                    }
                     Text {
                         Layout.preferredWidth: 32
                         text: panel.w.fmt(modelData.max)
                         color: Theme.on_surface
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
+                    }
+                    // Chance of rain (blank under 10% so rows stay aligned)
+                    Text {
+                        Layout.preferredWidth: 30
+                        horizontalAlignment: Text.AlignLeft
+                        text: modelData.precipProbMax >= 10 ? modelData.precipProbMax + "%" : ""
+                        color: Theme.on_surface_variant
+                        opacity: 0.7
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
                     }
                 }
                 }
