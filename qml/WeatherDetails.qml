@@ -101,7 +101,7 @@ GridLayout {
             const m = /T(\d{1,2}):(\d{2})/.exec(s || "")
             if (!m) return ""
             const h = parseInt(m[1])
-            if (strip.weather.forecast.units !== "fahrenheit") return m[1].padStart(2, "0") + ":" + m[2]
+            if (strip.weather.use24h) return m[1].padStart(2, "0") + ":" + m[2]
             return (h % 12 === 0 ? 12 : h % 12) + ":" + m[2] + (h < 12 ? "a" : "p")
         }
         readonly property string rise: d0 ? fmt(d0.sunrise) : ""

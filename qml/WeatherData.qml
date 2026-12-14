@@ -20,6 +20,9 @@ QtObject {
     property var forecast: null
     readonly property bool hasData: forecast !== null
     readonly property string units: forecast ? forecast.units : "fahrenheit"
+    // 12/24-hour clock: config.timeFormat "12" | "24" | "auto" (12h for fahrenheit).
+    readonly property bool use24h: config.timeFormat === "24" ? true
+                                   : config.timeFormat === "12" ? false : units !== "fahrenheit"
     readonly property string unitLetter: units === "celsius" ? "C" : "F"
     readonly property string location: forecast ? forecast.location : ""
     readonly property var daily: forecast ? forecast.daily : []
