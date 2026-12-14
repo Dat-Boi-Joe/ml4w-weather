@@ -53,9 +53,23 @@ RowLayout {
 
 
     // ---- TILE SLOT: wind ---------------------------------------------------
+    DetailTile {
+        readonly property var cur: strip.weather?.forecast?.current
+        visible: cur?.wind != null && cur?.windDir != null
+        label: "WIND"
+        value: visible ? Math.round(cur.wind) + " " + (strip.weather.forecast.windUnit ?? "")
+                         + " " + ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.floor(((cur.windDir % 360) + 360) % 360 / 45 + 0.5) % 8]
+                       : ""
+    }
 
 
     // ---- TILE SLOT: humidity -----------------------------------------------
+    DetailTile {
+        readonly property var hum: strip.weather?.forecast?.current?.humidity
+        visible: hum != null
+        label: "HUMIDITY"
+        value: visible ? Math.round(hum) + "%" : ""
+    }
 
 
     // ---- TILE SLOT: sun ----------------------------------------------------
