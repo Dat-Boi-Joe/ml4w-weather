@@ -179,6 +179,43 @@ QtObject {
     }
     property Process setConfigProc: Process {}
 
+    // Edit the config with a jq program that sees the name as $n. The program
+    // is passed as an argument, so nothing needs shell or QML escaping.
+    function editConfig(program: string, name: string): void {
+        editConfigProc.command = ["bash", "-c",
+            'f="$1"; mkdir -p "${f%/*}"; [ -s "$f" ] || echo "{}" > "$f";'
+            + ' jq --arg n "$2" "$3" "$f" > "$f.tmp" && mv "$f.tmp" "$f"',
+            "_", data.configPath, name, program]
+        editConfigProc.running = true
+    }
+    property Process editConfigProc: Process {}
+
+    // Append a city to `cities` (no duplicates) and make it the active one.
+    function addCity(name: string): void {
+        editConfig('.cities = (((.cities // []) | map(select(. != $n))) + [$n]) | .city = $n', name)
+    }
+    // Drop a city from `cities`; if it was the active one, fall back to auto.
+    function removeCity(name: string): void {
+        editConfig('.cities = ((.cities // []) - [$n]) | if .city == $n then .city = "" else . end', name)
+    }
+
+    // Ask the geocoder for the canonical "Name, Region" of a typed city.
+    // Calls done(name) on success, done("") if unknown or unreachable.
+    function resolveCity(typed: string, done: var): void {
+        if (resolveProc.running) return
+        resolveProc.callback = done
+        resolveProc.command = [data.fetchCommand, "--resolve", typed]
+        resolveProc.running = true
+    }
+    property Process resolveProc: Process {
+        property var callback: null
+        stdout: StdioCollector { id: resolveOut }
+        onExited: code => {
+            let cb = callback; callback = null
+            if (cb) cb(code === 0 ? resolveOut.text.trim() : "")
+        }
+    }
+
     // Editing the config (e.g. changing the city) re-fetches straight away.
     property FileView configFile: FileView {
         path: data.configPath

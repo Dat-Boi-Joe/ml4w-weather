@@ -11,6 +11,7 @@
 #   1. "latitude" + "longitude" in the config
 #   2. "city" in the config (looked up with Open-Meteo's geocoder)
 #   3. automatic, from your public IP address
+#   ml4w-weather-fetch --resolve "Portland, Maine"   prints the canonical name; exit 1 if unknown
 # Data comes from Open-Meteo (https://open-meteo.com), no API key needed.
 set -u
 
@@ -30,6 +31,38 @@ cfg() { # cfg <key> <default>
 }
 get() { curl -fsS --max-time 15 "$@"; }
 
+# geocode "City, Region" -> {name, lat, lon} on stdout (empty if not found).
+# "Philadelphia, Pennsylvania" -> search "Philadelphia", prefer the result
+# whose region/country matches the part after the comma.
+geocode() {
+    local q="${1%%,*}" qual="" res
+    [[ "$1" == *,* ]] && qual="${1#*,}"
+    res=$(get -G "https://geocoding-api.open-meteo.com/v1/search" \
+            --data-urlencode "name=$q" -d count=10 -d language=en -d format=json) || return 1
+    jq -c --arg qual "$qual" '
+        (.results // []) as $r
+        | ( ($qual | ascii_downcase | gsub("^\\s+|\\s+$"; "")) ) as $x
+        | ( if $x == "" then $r[0]
+            else ([$r[] | select(
+                    ((.admin1 // "") | ascii_downcase) == $x
+                 or ((.country_code // "") | ascii_downcase) == $x
+                 or ((.country // "") | ascii_downcase) == $x)][0] // $r[0])
+            end )
+        | select(. != null)
+        | {name: (.name + (if .admin1 then ", " + .admin1 else "" end)),
+           lat: .latitude, lon: .longitude}' <<<"$res"
+}
+
+# --resolve NAME: print the canonical "Name, Region" and exit (used by the card's
+# "Add city" box); exit 1 if the geocoder doesn't know it, 2 if it can't be reached.
+if [ "${1:-}" = "--resolve" ]; then
+    [ -n "${2// }" ] || exit 1
+    loc=$(geocode "$2") || exit 2
+    [ -n "$loc" ] || exit 1
+    jq -r .name <<<"$loc"
+    exit 0
+fi
+
 city=$(cfg city "")
 lat=$(cfg latitude "")
 lon=$(cfg longitude "")
@@ -45,25 +78,7 @@ name=""
 if [ -n "$lat" ] && [ -n "$lon" ]; then
     name="${city:-$lat, $lon}"
 elif [ -n "$city" ]; then
-    # "Philadelphia, Pennsylvania" -> search "Philadelphia", prefer the result
-    # whose region/country matches the part after the comma.
-    q="${city%%,*}"
-    qual=""; [[ "$city" == *,* ]] && qual="${city#*,}"
-    res=$(get -G "https://geocoding-api.open-meteo.com/v1/search" \
-            --data-urlencode "name=$q" -d count=10 -d language=en -d format=json) \
-        || die "city lookup failed"
-    loc=$(jq -c --arg qual "$qual" '
-        (.results // []) as $r
-        | ( ($qual | ascii_downcase | gsub("^\\s+|\\s+$"; "")) ) as $x
-        | ( if $x == "" then $r[0]
-            else ([$r[] | select(
-                    ((.admin1 // "") | ascii_downcase) == $x
-                 or ((.country_code // "") | ascii_downcase) == $x
-                 or ((.country // "") | ascii_downcase) == $x)][0] // $r[0])
-            end )
-        | select(. != null)
-        | {name: (.name + (if .admin1 then ", " + .admin1 else "" end)),
-           lat: .latitude, lon: .longitude}' <<<"$res")
+    loc=$(geocode "$city") || die "city lookup failed"
     [ -n "$loc" ] || die "city not found: $city"
     name=$(jq -r .name <<<"$loc"); lat=$(jq -r .lat <<<"$loc"); lon=$(jq -r .lon <<<"$loc")
 else

@@ -10,7 +10,7 @@ A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quic
   - an hourly curve for any day of the week: switch it between temperature, chance of rain and wind, and click a day in the list to jump to it
   - a 7-day forecast with icons, high/low bars and chance of rain
   - a refresh button and "updated 4m ago" (turns red when the data is stale or offline)
-  - saved cities you can switch between, and `°F | °C` and `12h | 24h` switches
+  - saved cities you can switch between, add and remove, and `°F | °C` and `12h | 24h` switches
 
 ## Screenshots
 
@@ -62,12 +62,17 @@ The defaults work out of the box: your location is detected automatically and te
 | `latitude`, `longitude` | Optional exact coordinates; these win over `city`. |
 | `units` | `"fahrenheit"` or `"celsius"`. |
 | `refreshMinutes` | How often to re-fetch (minimum 5). |
-| `cities` | Optional list of saved cities to switch between from the card, e.g. `["Portland, Maine", "London, GB", "Tokyo"]`. |
+| `cities` | Saved cities to switch between from the card, e.g. `["Portland, Maine", "London, GB", "Tokyo"]`. You can add and remove them from the card instead of editing this. |
 | `timeFormat` | `"12"`, `"24"` or `"auto"` (default: 12-hour for fahrenheit, 24-hour for celsius). |
 
 Saving the file re-fetches straight away.
 
-**Switching on the card:** the `°F | °C` and `12h | 24h` switches in the bottom-right corner write `units` and `timeFormat` to this file for you. If you set `cities`, the location name in the card header gets a small arrow: click it to pick one of your cities (or "Current location (auto)"). Your choice is written to `city`.
+**Switching on the card:** the `°F | °C` and `12h | 24h` switches in the bottom-right corner write `units` and `timeFormat` to this file for you. Click the location name in the card header (it has a small arrow) to open the city list. Pick a city (or "Current location (auto)") to switch; your choice is written to `city`.
+
+- **Add a city:** choose "Add city…", type a name such as `Portland, Maine` and press Enter. The name is checked against Open-Meteo's city search; if it is found, it is saved to `cities` under its full name and the card switches to it. Otherwise you see "City not found". Add a region or country after a comma to pick the right one.
+- **Remove a city:** click the `×` at the right of its row. Removing the city you are viewing switches back to "Current location (auto)".
+
+Typing relies on the bar's keyboard focus grab (the same one the calendar uses). Press Escape to cancel adding. If typing does not register on your setup, add the city to `cities` in the config file instead.
 
 ## Extras
 
@@ -81,6 +86,8 @@ qs ipc call weather refresh   # fetch the latest forecast now
 ```
 
 For example, in Hyprland: `bind = SUPER, W, exec, qs ipc call weather toggle`
+
+To check a city name from a terminal: `ml4w-weather-fetch --resolve "Portland, Maine"` prints the full name, or exits non-zero if it is not found.
 
 If the bar shows `--°`, run `ml4w-weather-fetch` in a terminal to see what went wrong.
 
