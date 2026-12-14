@@ -21,9 +21,9 @@ A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quic
 
 Quickshell hot-reloads, so there is nothing to restart.
 
-## Configure
+## Configuration
 
-`~/.config/ml4w-weather/config.json` (created on install, never overwritten):
+The defaults work out of the box: your location is detected automatically and temperatures show in °F. To change that, edit `~/.config/ml4w-weather/config.json`. The installer creates it and never overwrites it.
 
 ```json
 {
