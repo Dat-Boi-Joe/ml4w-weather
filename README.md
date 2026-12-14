@@ -42,22 +42,17 @@ Saving the file re-fetches straight away.
 
 Handy extras: `qs ipc call weather toggle|open|close|refresh` (bind `toggle` to a key if you like), and run `ml4w-weather-fetch` by hand to see any error.
 
-## How it fits in
+After an ML4W update, run `./install.sh` again if the widget disappears.
 
-| File | Role |
-|---|---|
-| `bin/ml4w-weather-fetch` | Looks up location, calls Open-Meteo, writes `~/.cache/ml4w-weather/weather.json`. |
-| `qml/WeatherData.qml` | Runs the fetcher on a timer and parses the cache. One shared instance. |
-| `qml/WeatherModule.qml` | The temperature in the bar. |
-| `qml/WeatherPanel.qml` | The drop-down card. |
-| `lib/patch.py` | Adds/removes 13 small hooks in `StatusbarWindow.qml` (each tagged `// ml4w-weather`). It matches text exactly and refuses to touch the file if an ml4w update has moved something. |
-| `lib/modules.py` | Adds/removes `"weather"` in the module list of `~/.config/ml4w-statusbar/config.json`. |
+## Roadmap
 
-The installer copies the QML next to ml4w's own, so an ml4w update that replaces `StatusbarWindow.qml` removes the hooks. Just run `./install.sh` again.
+Coming soon:
 
-## Not yet
-
-Temperatures only, as planned. The cache already carries weather codes, so condition icons, rain chance and wind are the natural next step.
+- Weather condition icons (sunny, cloudy, rain, snow…) in the bar and on the card
+- Chance of rain and precipitation amounts
+- Wind speed and humidity
+- Sunrise and sunset times
+- Hourly forecast beyond today
 
 ## License
 
@@ -67,7 +62,7 @@ Copyright (C) 2026 Joseph Waldron
 
 ## Credits
 
-- **[ML4W](https://github.com/mylinuxforwork/dotfiles)** ("My Linux for Work", by the [mylinuxforwork](https://github.com/mylinuxforwork) project), GPL-3.0. The statusbar this plugs into. The drop-down card styling and panel mechanics in `WeatherPanel.qml` are adapted from ML4W's `CalendarPanel.qml`, `WeatherModule.qml` follows its `ClockModule.qml`, and `lib/patch.py` contains excerpts of ML4W's `StatusbarWindow.qml` so it can find where to hook in. The hooks it adds to that file are each tagged `// ml4w-weather`.
+- **[ML4W](https://github.com/mylinuxforwork/dotfiles)** (by the [mylinuxforwork](https://github.com/mylinuxforwork) project), GPL-3.0: the statusbar this plugs into. The card styling and parts of the code are adapted from ML4W's own files.
 - **[Open-Meteo](https://open-meteo.com)**: weather and geocoding data, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Weather data by [Open-Meteo.com](https://open-meteo.com/). Their free API is for **non-commercial use only**.
 - **[ip-api.com](https://ip-api.com)** (with [ipwho.is](https://ipwho.is) as a fallback): approximate location from your IP address when no `city` is set. ip-api's free tier is also **non-commercial use only**. Set `city` or `latitude`/`longitude` in the config to skip these lookups entirely.
 
