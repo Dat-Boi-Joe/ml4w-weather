@@ -20,11 +20,12 @@ Item {
     signal weatherToggleRequested()
     function activate(): void { root.weatherToggleRequested() }
 
-    implicitWidth: label.implicitWidth
+    readonly property bool hasIcon: root.weather && root.weather.hasData
+    implicitWidth: label.implicitWidth + (hasIcon ? 18 + 4 : 0)
     implicitHeight: label.implicitHeight
 
     Rectangle {
-        anchors.fill: label
+        anchors.fill: parent
         anchors.margins: -6
         radius: 8
         color: "transparent"
@@ -34,9 +35,19 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }
 
+    WeatherIcon {
+        visible: root.hasIcon
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        size: 18
+        code: root.hasIcon ? root.weather.forecast.current.code : 0
+        isDay: root.hasIcon ? root.weather.forecast.current.isDay : true
+    }
+
     Text {
         id: label
-        anchors.centerIn: parent
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
         text: root.weather ? root.weather.currentText + (root.weather.hasData ? root.weather.unitLetter : "") : "--°"
         color: Theme.primary
         font.family: Theme.fontFamily
