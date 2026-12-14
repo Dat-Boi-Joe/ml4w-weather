@@ -27,7 +27,7 @@ Item {
 
     // The card is inset inside the item so its shadow has room.
     readonly property int cardInset: 20
-    implicitWidth: 420
+    implicitWidth: 480
     implicitHeight: 610
     width: implicitWidth
     height: implicitHeight

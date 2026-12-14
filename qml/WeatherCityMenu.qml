@@ -27,7 +27,12 @@ Item {
     // Set on pick, cleared once the re-fetch it triggers has finished.
     property bool pending: false
 
-    implicitHeight: label.implicitHeight
+    // "Springfield Township, New Jersey" -> city on the first line, region below.
+    readonly property string fullName: menu.weather ? menu.weather.location : ""
+    readonly property int comma: fullName.indexOf(",")
+    readonly property string cityPart: comma > 0 ? fullName.substring(0, comma).trim() : fullName
+    readonly property string regionPart: comma > 0 ? fullName.substring(comma + 1).trim() : ""
+    implicitHeight: lines.implicitHeight
     onPanelOpenChanged: if (!panelOpen) open = false
     onAvailableChanged: if (!available) open = false
     onOpenChanged: if (open) {
@@ -53,14 +58,20 @@ Item {
     // grace period passes, stop showing "Loading…" unless a fetch is running.
     Timer { id: settle; interval: 1500; onTriggered: if (!menu.weather.fetching) menu.pending = false }
 
+    ColumnLayout {
+      id: lines
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      spacing: 0
     RowLayout {
-        anchors.fill: parent
+        Layout.fillWidth: true
         spacing: 5
         Text {
             id: label
             Layout.maximumWidth: menu.width - (menu.available ? 14 : 0)
             elide: Text.ElideRight
-            text: menu.pending ? "Loading…" : (menu.weather ? menu.weather.location : "")
+            text: menu.pending ? "Loading…" : menu.cityPart
             color: Theme.on_surface
             opacity: menu.pending ? 0.5 : 1
             font.family: Theme.fontFamily
@@ -91,6 +102,17 @@ Item {
         }
         Item { Layout.fillWidth: true }
     }
+        // The region (state / country) under the city, smaller and dimmer.
+        Text {
+            visible: menu.regionPart !== "" && !menu.pending
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            text: menu.regionPart
+            color: Theme.on_surface_variant
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+        }
+    }
 
     MouseArea {
         anchors.fill: parent
@@ -113,7 +135,7 @@ Item {
         parent: menu.overlay
         visible: menu.open
         z: 2
-        width: Math.min(menu.overlay ? menu.overlay.width - 24 : 220, 240)
+        width: Math.min(menu.overlay ? menu.overlay.width - list.x - 12 : 220, 320)
         height: col.implicitHeight + 8
         radius: 8
         color: Theme.background
