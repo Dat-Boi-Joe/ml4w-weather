@@ -42,7 +42,20 @@ Quickshell hot-reloads, so there is nothing to restart.
 
 Saving the file re-fetches straight away.
 
-Handy extras: `qs ipc call weather toggle|open|close|refresh` (bind `toggle` to a key if you like), and run `ml4w-weather-fetch` by hand to see any error.
+## Extras
+
+Control the card from a terminal or a keybinding:
+
+```sh
+qs ipc call weather toggle    # open or close the card
+qs ipc call weather open
+qs ipc call weather close
+qs ipc call weather refresh   # fetch the latest forecast now
+```
+
+For example, in Hyprland: `bind = SUPER, W, exec, qs ipc call weather toggle`
+
+If the bar shows `--°`, run `ml4w-weather-fetch` in a terminal to see what went wrong.
 
 After an ML4W update, run `./install.sh` again if the widget disappears.
 
