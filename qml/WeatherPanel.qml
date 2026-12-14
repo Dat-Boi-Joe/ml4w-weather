@@ -50,6 +50,7 @@ Item {
     onIsOpenChanged: {
         if (!isOpen) return
         showPanel = true
+        dayIndex = 0
         // Opening the panel is a good moment to be fresh, if the data is old.
         if (weather && weather.forecast
                 && (Date.now() / 1000 - weather.forecast.updated) > 5 * 60)
@@ -84,6 +85,16 @@ Item {
         if (index === 0) return "Today"
         let p = dateStr.split("-")
         return Qt.formatDate(new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2])), "ddd")
+    }
+
+    // Which day the hourly chart shows: 0 = today.
+    property int dayIndex: 0
+
+    function dayTitle(index: int): string {
+        if (index === 0) return "TODAY"
+        if (index === 1) return "TOMORROW"
+        let p = days[index].date.split("-")
+        return Qt.formatDate(new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2])), "dddd").toUpperCase()
     }
 
     function hourLabel(h: int): string {
@@ -201,12 +212,38 @@ Item {
             }
 
             // --- TODAY: hourly curve ------------------------------------------
-            Text {
-                text: "TODAY"
-                color: Theme.on_surface_variant
-                font.family: Theme.fontFamily
-                font.pixelSize: 11
-                font.letterSpacing: 1.5
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Text {
+                    text: panel.days.length > panel.dayIndex ? panel.dayTitle(panel.dayIndex) : "TODAY"
+                    color: Theme.on_surface_variant
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 11
+                    font.letterSpacing: 1.5
+                }
+                Item { Layout.fillWidth: true }
+                Repeater {
+                    model: [-1, 1]
+                    delegate: Text {
+                        required property int modelData
+                        readonly property bool ok: panel.dayIndex + modelData >= 0
+                                                   && panel.dayIndex + modelData < panel.days.length
+                        text: modelData < 0 ? "‹" : "›"
+                        color: Theme.on_surface_variant
+                        opacity: ok ? 1 : 0.3
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 16
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            enabled: parent.ok
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: panel.dayIndex += parent.modelData
+                        }
+                    }
+                }
             }
 
             Item {
@@ -214,7 +251,8 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 112
 
-                readonly property var pts: panel.w ? panel.w.today : []
+                readonly property var pts: (panel.w && panel.days.length > panel.dayIndex)
+                                              ? panel.w.hoursFor(panel.days[panel.dayIndex].date) : []
                 // Room for the axis labels under the curve and for the
                 // min/max labels above and below it.
                 readonly property real padTop: 16
@@ -279,8 +317,9 @@ Item {
                         ctx.lineJoin = "round"
                         ctx.stroke()
 
-                        // Marker for the hovered hour, else for now.
-                        let hr = chart.hovered >= 0 ? chart.hovered : panel.w.nowHour
+                        // Marker for the hovered hour, else for now (today only).
+                        let hr = chart.hovered >= 0 ? chart.hovered : (panel.dayIndex === 0 ? panel.w.nowHour : -1)
+                        if (hr < 0) return
                         let pt = pts[Math.min(hr, pts.length - 1)]
                         let px = chart.xOf(pt.hour), py = chart.yOf(pt.temp)
                         ctx.strokeStyle = Qt.rgba(Theme.on_surface_variant.r, Theme.on_surface_variant.g, Theme.on_surface_variant.b, 0.5)
@@ -297,8 +336,8 @@ Item {
                 // Temperature label that follows the marker.
                 Text {
                     readonly property int hr: chart.hovered >= 0 ? chart.hovered
-                                              : (panel.w ? panel.w.nowHour : 0)
-                    readonly property var pt: chart.pts.length > hr ? chart.pts[hr] : null
+                                              : (panel.w && panel.dayIndex === 0 ? panel.w.nowHour : -1)
+                    readonly property var pt: hr >= 0 && chart.pts.length > hr ? chart.pts[hr] : null
                     visible: pt !== null
                     text: pt ? (chart.hovered >= 0 ? panel.hourLabel(hr) + "  " : "") + panel.w.fmt(pt.temp) : ""
                     color: Theme.on_surface

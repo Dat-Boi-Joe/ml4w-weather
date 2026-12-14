@@ -28,15 +28,18 @@ QtObject {
     readonly property string todayDate: forecast ? forecast.current.time.substring(0, 10) : ""
     readonly property int nowHour: forecast ? parseInt(forecast.current.time.substring(11, 13)) : 0
 
-    // Today's 24 hourly readings: [{hour, temp}], midnight to 23:00.
-    readonly property var today: {
-        if (!forecast) return []
+    // The 24 hourly readings for a date ("2026-12-13"): [{hour, temp}].
+    function hoursFor(dateStr: string): var {
         let out = []
+        if (!forecast) return out
         for (let h of forecast.hourly)
-            if (h.time.substring(0, 10) === todayDate)
+            if (h.time.substring(0, 10) === dateStr)
                 out.push({ hour: parseInt(h.time.substring(11, 13)), temp: h.temp })
         return out
     }
+
+    // Today's 24 hourly readings: [{hour, temp}], midnight to 23:00.
+    readonly property var today: hoursFor(todayDate)
 
     function fmt(t: var): string {
         return (t === undefined || t === null) ? "--°" : Math.round(t) + "°"
