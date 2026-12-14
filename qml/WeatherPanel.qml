@@ -428,10 +428,6 @@ Item {
                         font.pixelSize: 14
                         font.bold: index === 0
                     }
-                    WeatherIcon {
-                        size: 18
-                        code: modelData.code
-                    }
                     Text {
                         Layout.preferredWidth: 32
                         horizontalAlignment: Text.AlignRight
@@ -464,6 +460,10 @@ Item {
                         color: Theme.on_surface
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
+                    }
+                    WeatherIcon {
+                        size: 18
+                        code: modelData.code
                     }
                     // Chance of rain (blank under 10% so rows stay aligned)
                     Text {
