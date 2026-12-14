@@ -96,6 +96,18 @@ raw=$(get -G "https://api.open-meteo.com/v1/forecast" \
         -d "timezone=auto" -d "forecast_days=7") \
     || die "forecast request failed"
 
+# Next-two-hours precipitation (15-minute steps) is optional too: any failure,
+# or a region without 15-minute data, just leaves "minutely" out.
+mraw=$(get -G "https://api.open-meteo.com/v1/forecast" \
+        -d "latitude=$lat" -d "longitude=$lon" \
+        -d "minutely_15=precipitation" -d "forecast_minutely_15=8" \
+        -d "precipitation_unit=$precipunit" -d "timezone=auto" 2>/dev/null) || mraw=""
+minutely=$(jq -c '[ range(0; (.minutely_15.time | length)) as $i
+                    | select(.minutely_15.precipitation[$i] != null)
+                    | {time: .minutely_15.time[$i], precip: .minutely_15.precipitation[$i]} ]
+                  | select(length > 0)' <<<"$mraw" 2>/dev/null) || minutely=""
+[ -n "$minutely" ] || minutely="null"
+
 # Air quality is optional: any failure just leaves it out.
 aq=$(get -G "https://air-quality-api.open-meteo.com/v1/air-quality" \
         -d "latitude=$lat" -d "longitude=$lon" \
@@ -106,7 +118,7 @@ if [ "$units" = celsius ]; then aqscale=EU; else aqscale=US; fi
 # Times are local to the forecast location (timezone=auto), kept as strings so
 # the widget never has to convert time zones.
 tmp=$(mktemp "$CACHE_DIR/.weather.XXXXXX")
-if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg precipUnit "$preciplabel" --argjson now "$(date +%s)" --argjson aq "$aq" --arg aqScale "$aqscale" '{
+if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg precipUnit "$preciplabel" --argjson now "$(date +%s)" --argjson aq "$aq" --argjson minutely "$minutely" --arg aqScale "$aqscale" '{
         updated:  $now,
         location: $name,
         units:    $units,
@@ -144,6 +156,7 @@ if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg 
                      windMax:       .daily.wind_speed_10m_max[$i],
                      uvMax:         .daily.uv_index_max[$i]} ]
     }
+    + ( if $minutely == null then {} else {minutely: $minutely} end )
     + ( ($aq.current // null) as $c
         | if $c == null then {} else
           {airQuality: {index: (if $aqScale == "EU" then $c.european_aqi else $c.us_aqi end),

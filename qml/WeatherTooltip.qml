@@ -76,6 +76,13 @@ Item {
                 font.pixelSize: 11
             }
             Text {
+                visible: text !== ""
+                text: tip.weather ? tip.weather.nowcast : ""
+                color: Theme.primary
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+            }
+            Text {
                 visible: tip.today !== null
                 text: tip.today ? "H " + tip.weather.fmt(tip.today.max) + " / L " + tip.weather.fmt(tip.today.min) : ""
                 color: Theme.primary

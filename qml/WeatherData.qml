@@ -52,6 +52,46 @@ QtObject {
     // Today's 24 hourly readings: [{hour, temp}], midnight to 23:00.
     readonly property var today: hoursFor(todayDate)
 
+    // Short "rain starting / stopping" line from the optional 15-minute data
+    // (cache `minutely`: [{time, precip}], each value the precipitation in the
+    // 15 minutes ending at `time`). Empty when there is nothing worth saying.
+    // Local forecast-location times are compared as plain wall-clock values.
+    readonly property string nowcast: {
+        if (!forecast || !forecast.minutely || forecast.minutely.length === 0) return ""
+        let elapsed = nowSec - forecast.updated
+        if (elapsed < 0 || elapsed > 30 * 60) return ""   // too old to say anything
+        let wall = s => Date.UTC(parseInt(s.substring(0, 4)), parseInt(s.substring(5, 7)) - 1,
+                                 parseInt(s.substring(8, 10)), parseInt(s.substring(11, 13)),
+                                 parseInt(s.substring(14, 16)))
+        // current.time is the start of the 15-minute slot the reading is from.
+        let now = wall(forecast.current.time) + elapsed * 1000
+        let thr = forecast.precipUnit === "in" ? 0.01 : 0.1
+        let slots = []
+        for (let m of forecast.minutely) {
+            let end = wall(m.time)
+            if (end > now) slots.push({ start: end - 15 * 60000, wet: m.precip >= thr })
+        }
+        if (slots.length < 2) return ""
+        let horizon = (slots[slots.length - 1].start + 15 * 60000 - now) / 60000
+        let code = forecast.current.code
+        let what = (code >= 71 && code <= 77) || code === 85 || code === 86 ? "Snow" : "Rain"
+        let mins = t => {
+            let n = Math.max(0, (t - now) / 60000)
+            return n < 5 ? "<5 min" : Math.round(n / 5) * 5 + " min"
+        }
+        let span = m => { let h = Math.round(m / 15) * 15; return h >= 90 ? "the next " + Math.floor(h / 60) + (h >= 120 ? " hours" : " hour")
+                                : "the next " + h + " min" }
+        let i = 1
+        if (slots[0].wet) {
+            while (i < slots.length && slots[i].wet) i++
+            if (i < slots.length) return what + " stopping in " + mins(slots[i].start)
+            return horizon >= 30 ? what + " for " + span(horizon) : ""
+        }
+        while (i < slots.length && !slots[i].wet) i++
+        if (i < slots.length) return what + " starting in " + mins(slots[i].start)
+        return horizon >= 60 ? "Dry for " + span(horizon) : ""
+    }
+
     function fmt(t: var): string {
         return (t === undefined || t === null) ? "--°" : Math.round(t) + "°"
     }

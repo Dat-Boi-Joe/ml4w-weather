@@ -5,6 +5,7 @@ A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quic
 - **In the bar:** a condition icon and the current temperature (`45°F`). Hover it for a quick summary.
 - **Click it** for a card with:
   - current temperature, conditions and "feels like", plus today's high and low
+  - a short nowcast under the conditions ("Rain starting in 20 min", "Rain stopping in 35 min", "Dry for the next 2 hours"), also shown in the hover tooltip; hidden when there is nothing to say
   - chance of rain, wind speed and direction, humidity, UV index, air quality, sunrise and sunset, and the moon phase
   - an hourly curve for any day of the week: switch it between temperature, chance of rain and wind, and click a day in the list to jump to it
   - a 7-day forecast with icons, high/low bars and chance of rain

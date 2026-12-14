@@ -195,6 +195,14 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
+                    Text {
+                        // Hidden (and taking no space) when there is no nowcast.
+                        visible: text !== ""
+                        text: panel.w ? panel.w.nowcast : ""
+                        color: Theme.primary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                    }
                 }
                 ColumnLayout {
                     spacing: 2
