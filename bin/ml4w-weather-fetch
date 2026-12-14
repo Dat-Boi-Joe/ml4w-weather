@@ -89,17 +89,24 @@ fi
 # ---- forecast ------------------------------------------------------------
 raw=$(get -G "https://api.open-meteo.com/v1/forecast" \
         -d "latitude=$lat" -d "longitude=$lon" \
-        -d "current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation" \
+        -d "current=temperature_2m,apparent_temperature,weather_code,is_day,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation,uv_index" \
         -d "hourly=temperature_2m,weather_code,precipitation_probability,precipitation,relative_humidity_2m,wind_speed_10m" \
-        -d "daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max,precipitation_sum,wind_speed_10m_max" \
+        -d "daily=temperature_2m_max,temperature_2m_min,weather_code,sunrise,sunset,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max" \
         -d "temperature_unit=$units" -d "wind_speed_unit=$windunit" -d "precipitation_unit=$precipunit" \
         -d "timezone=auto" -d "forecast_days=7") \
     || die "forecast request failed"
 
+# Air quality is optional: any failure just leaves it out.
+aq=$(get -G "https://air-quality-api.open-meteo.com/v1/air-quality" \
+        -d "latitude=$lat" -d "longitude=$lon" \
+        -d "current=us_aqi,european_aqi,pm2_5,pm10" -d "timezone=auto" 2>/dev/null) || aq=""
+jq -e . >/dev/null 2>&1 <<<"$aq" || aq="null"
+if [ "$units" = celsius ]; then aqscale=EU; else aqscale=US; fi
+
 # Times are local to the forecast location (timezone=auto), kept as strings so
 # the widget never has to convert time zones.
 tmp=$(mktemp "$CACHE_DIR/.weather.XXXXXX")
-if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg precipUnit "$preciplabel" --argjson now "$(date +%s)" '{
+if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg precipUnit "$preciplabel" --argjson now "$(date +%s)" --argjson aq "$aq" --arg aqScale "$aqscale" '{
         updated:  $now,
         location: $name,
         units:    $units,
@@ -114,7 +121,8 @@ if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg 
             humidity: .current.relative_humidity_2m,
             wind:     .current.wind_speed_10m,
             windDir:  .current.wind_direction_10m,
-            precip:   .current.precipitation
+            precip:   .current.precipitation,
+            uv:       .current.uv_index
         },
         hourly: [ range(0; .hourly.time | length) as $i
                   | {time: .hourly.time[$i],
@@ -133,8 +141,13 @@ if jq --arg name "$name" --arg units "$units" --arg windUnit "$windlabel" --arg 
                      sunset:  .daily.sunset[$i],
                      precipProbMax: .daily.precipitation_probability_max[$i],
                      precipSum:     .daily.precipitation_sum[$i],
-                     windMax:       .daily.wind_speed_10m_max[$i]} ]
-    }' <<<"$raw" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
+                     windMax:       .daily.wind_speed_10m_max[$i],
+                     uvMax:         .daily.uv_index_max[$i]} ]
+    }
+    + ( ($aq.current // null) as $c
+        | if $c == null then {} else
+          {airQuality: {index: (if $aqScale == "EU" then $c.european_aqi else $c.us_aqi end),
+                        scale: $aqScale, pm25: $c.pm2_5, pm10: $c.pm10}} end )' <<<"$raw" > "$tmp" 2>/dev/null && [ -s "$tmp" ]; then
     mv "$tmp" "$OUT"
 else
     rm -f "$tmp"
