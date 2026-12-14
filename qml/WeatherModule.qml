@@ -5,6 +5,7 @@
 
 import Quickshell
 import QtQuick
+import QtQuick.Window
 import qs.CustomTheme
 
 // The current temperature in the bar. Click (or Return when selected with the
@@ -83,8 +84,26 @@ Item {
     WeatherTooltip {
         weather: root.weather
         shown: root.tipArmed
-        x: Math.round((root.width - width) / 2)
-        y: root.height + 6 - pad
+        id: tip
         z: 10
+        // Centred under the pill, clamped inside the window (small margin),
+        // and flipped above the pill when there is no room below.
+        function place(): void {
+            const win = Window.window
+            if (!win) return
+            const p = root.mapToItem(null, 0, 0)
+            const m = 6  // visible gap to the window edge / pill
+            let x0 = p.x + (root.width - width) / 2
+            x0 = Math.max(m - pad, Math.min(x0, win.width - width - m + pad))
+            let y0 = p.y + root.height + 6 - pad
+            if (y0 + height - pad > win.height - m && p.y - 6 - height + pad >= -pad + m - pad)
+                y0 = p.y - 6 - height + pad
+            tip.x = x0 - p.x
+            tip.y = y0 - p.y
+        }
+        Component.onCompleted: place()
+        onShownChanged: if (shown) place()
+        onWidthChanged: place()
+        onHeightChanged: place()
     }
 }

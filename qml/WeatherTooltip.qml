@@ -12,6 +12,8 @@ Item {
 
     property var weather: null
     property bool shown: false
+    // Longest line before it is elided (a long "City, Region" name).
+    readonly property int maxTextWidth: 240
 
     readonly property var today: (weather && weather.hasData && weather.daily.length > 0)
         ? weather.daily[0] : null
@@ -56,6 +58,8 @@ Item {
 
             Text {
                 text: tip.weather ? tip.weather.location : ""
+                width: Math.min(implicitWidth, tip.maxTextWidth)
+                elide: Text.ElideRight
                 color: Theme.primary
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
