@@ -159,6 +159,11 @@ Item {
                 Layout.preferredHeight: 64
                 spacing: 12
 
+                WeatherIcon {
+                    size: 40
+                    code: panel.w && panel.w.hasData ? panel.w.forecast.current.code : 0
+                    isDay: panel.w && panel.w.hasData ? panel.w.forecast.current.isDay : true
+                }
                 Text {
                     text: panel.w ? panel.w.currentText : ""
                     color: Theme.primary
@@ -179,7 +184,7 @@ Item {
                     }
                     Text {
                         text: panel.w && panel.w.hasData
-                            ? "Feels like " + panel.w.fmt(panel.w.forecast.current.feels)
+                            ? panel.w.describe(panel.w.forecast.current.code) + "  ·  Feels like " + panel.w.fmt(panel.w.forecast.current.feels)
                             : ""
                         color: Theme.on_surface_variant
                         font.family: Theme.fontFamily
@@ -397,6 +402,10 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         font.bold: index === 0
+                    }
+                    WeatherIcon {
+                        size: 18
+                        code: modelData.code
                     }
                     Text {
                         Layout.preferredWidth: 32
