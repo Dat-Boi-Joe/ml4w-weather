@@ -2,10 +2,12 @@
 
 A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quickshell statusbar.
 
-- **In the bar:** the current temperature (`46°F`), next to the clock.
-- **On click:** a card drops down with today's temperature curve (hover it for any hour) and a high/low bar for each of the next 7 days.
-- Data from [Open-Meteo](https://open-meteo.com): free, no API key.
-- Location is found automatically from your IP, or you can name a city.
+## Dependencies
+
+- [ML4W](https://github.com/mylinuxforwork/dotfiles) with the Quickshell statusbar
+- `curl`
+- `jq`
+- `python3`
 
 ## Install / uninstall
 
@@ -17,7 +19,7 @@ A weather widget for the [ML4W](https://github.com/mylinuxforwork/dotfiles) Quic
 ./uninstall.sh --purge       # also deletes your weather config and cache
 ```
 
-Needs `curl`, `jq` and `python3`. Quickshell hot-reloads, so there is nothing to restart.
+Quickshell hot-reloads, so there is nothing to restart.
 
 ## Configure
 
@@ -63,7 +65,7 @@ Copyright (C) 2026 Joseph Waldron
 ## Credits
 
 - **[ML4W](https://github.com/mylinuxforwork/dotfiles)**: the statusbar this widget plugs into, and the source of its styling and parts of its code.
-- **[Open-Meteo](https://open-meteo.com)**: weather data and city lookup. Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **[ip-api.com](https://ip-api.com)** and **[ipwho.is](https://ipwho.is)**: finding your approximate location when no city is set.
+- **[Open-Meteo](https://open-meteo.com)**: weather data and city lookup.
+- **[ip-api.com](https://ip-api.com)** and **[ipwho.is](https://ipwho.is)**: approximate location 
 
 This is an unofficial add-on and is not affiliated with the ML4W project.
