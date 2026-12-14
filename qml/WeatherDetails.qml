@@ -111,9 +111,33 @@ GridLayout {
     }
 
     // ---- TILE SLOT: uv -----------------------------------------------------
+    DetailTile {
+        readonly property var uv: strip.weather?.forecast?.current?.uv
+        visible: uv != null
+        label: "UV"
+        value: visible ? Math.round(uv) + " " + (uv < 2.5 ? "Low" : uv < 5.5 ? "Moderate"
+                       : uv < 7.5 ? "High" : uv < 10.5 ? "Very high" : "Extreme") : ""
+    }
 
 
     // ---- TILE SLOT: air quality --------------------------------------------
+    DetailTile {
+        readonly property var aq: strip.weather?.forecast?.airQuality
+        readonly property real idx: aq?.index ?? -1
+        readonly property var usBands: [[50, "Good"], [100, "Moderate"], [150, "Sensitive"],
+                                        [200, "Unhealthy"], [300, "V. unhealthy"]]
+        readonly property var euBands: [[20, "Good"], [40, "Fair"], [60, "Moderate"],
+                                        [80, "Poor"], [100, "V. poor"]]
+        function cat() {
+            const b = aq.scale === "EU" ? euBands : usBands
+            for (let i = 0; i < b.length; i++)
+                if (idx <= b[i][0]) return b[i][1]
+            return aq.scale === "EU" ? "Extreme" : "Hazardous"
+        }
+        visible: aq?.index != null
+        label: "AIR"
+        value: visible ? Math.round(idx) + " " + cat() : ""
+    }
 
 
     // ---- TILE SLOT: moon ---------------------------------------------------
