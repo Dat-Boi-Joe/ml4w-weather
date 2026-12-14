@@ -16,6 +16,8 @@ Item {
     property var weather: null
     // Set by the keyboard navigation in StatusbarWindow.
     property bool focused: false
+    // Set by the patched StatusbarWindow: the forecast card is showing.
+    property bool panelOpen: false
 
     signal weatherToggleRequested()
     function activate(): void { root.weatherToggleRequested() }
@@ -57,9 +59,32 @@ Item {
     }
 
     MouseArea {
+        id: mouse
         anchors.fill: parent
         anchors.margins: -6
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.activate()
+        onClicked: { root.clickedSinceEnter = true; root.activate() }
+        onExited: root.clickedSinceEnter = false
+    }
+
+    // Hover tooltip: appears once the pointer has rested ~400ms, never while
+    // the card is open, and not again until the pointer leaves after a click.
+    property bool clickedSinceEnter: false
+    readonly property bool hovered: mouse.containsMouse
+    readonly property bool tipWanted: hovered && !panelOpen && !clickedSinceEnter && hasIcon
+    property bool tipArmed: false
+    onTipWantedChanged: if (!tipWanted) tipArmed = false
+    Timer {
+        interval: 400
+        running: root.tipWanted
+        onTriggered: root.tipArmed = true
+    }
+    WeatherTooltip {
+        weather: root.weather
+        shown: root.tipArmed
+        x: Math.round((root.width - width) / 2)
+        y: root.height + 6 - pad
+        z: 10
     }
 }
